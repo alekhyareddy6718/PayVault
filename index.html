@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SecurePay – Payment Gateway</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06080f;--surface:#0d1117;--surface2:#111827;
+  --teal:#00d4aa;--teal2:#00ffcc;--tealDim:rgba(0,212,170,0.1);--tealBorder:rgba(0,212,170,0.22);
+  --text:#e2e8f4;--muted:#6b7a9a;--muted2:#8892ad;--border:rgba(255,255,255,0.07);
+  --red:#ff5f7e;--amber:#fbbf24;--radius:18px;
+}
+body{font-family:'Mulish',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background-image:linear-gradient(rgba(0,212,170,0.03) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,212,170,0.03) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none}
+
+.page{display:none;position:relative;z-index:1}
+.page.active{display:flex}
+
+/* LOGIN */
+#pg-login{min-height:100vh;align-items:center;justify-content:center;padding:24px;gap:80px;flex-wrap:wrap}
+.login-hero{flex:1;min-width:280px;max-width:480px;animation:fadeRight .8s cubic-bezier(.22,1,.36,1) both}
+@keyframes fadeRight{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;
+  border:1px solid var(--tealBorder);border-radius:30px;font-size:11px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;color:var(--teal);background:var(--tealDim);margin-bottom:28px}
+.login-hero h1{font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,52px);
+  font-weight:800;line-height:1.1;margin-bottom:18px;color:#fff}
+.login-hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--teal),var(--teal2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-hero p{font-size:15px;color:var(--muted2);line-height:1.7;margin-bottom:30px;max-width:380px}
+.feat-list{display:flex;flex-direction:column;gap:13px}
+.feat-item{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted2)}
+.feat-ico{width:36px;height:36px;border-radius:10px;background:var(--tealDim);
+  border:1px solid var(--tealBorder);display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0}
+
+.login-card{width:100%;max-width:420px;flex-shrink:0;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);padding:44px 40px;
+  animation:fadeUp .7s cubic-bezier(.22,1,.36,1) both;box-shadow:0 24px 64px rgba(0,0,0,0.7)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.card-logo{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.logo-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 0 20px rgba(0,212,170,0.4)}
+.logo-text{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#fff}
+.card-head h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.card-head p{font-size:13px;color:var(--muted);margin-bottom:22px}
+
+.auth-tabs{display:flex;background:var(--surface2);border-radius:12px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:10px;border:none;background:none;font-family:'Mulish',sans-serif;
+  font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:9px;transition:all .2s}
+.auth-tab.active{background:var(--teal);color:#06080f}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:7px}
+.field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:11px;
+  padding:13px 15px;color:var(--text);font-family:'Mulish',sans-serif;font-size:14px;outline:none;
+  transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,212,170,0.12)}
+.field input::placeholder{color:rgba(107,122,154,0.45)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.btn-main{width:100%;padding:14px;background:linear-gradient(135deg,var(--teal),#00b894);
+  border:none;border-radius:12px;color:#06080f;font-family:'Syne',sans-serif;
+  font-size:15px;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 20px rgba(0,212,170,0.35);transition:transform .15s,filter .2s;margin-top:6px}
+.btn-main:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn-main:active{transform:translateY(0)}
+.login-hint{text-align:center;margin-top:14px;font-size:12px;color:var(--muted)}
+.login-hint strong{color:var(--teal)}
+
+/* APP SHELL */
+#pg-app{flex-direction:column;min-height:100vh}
+#pg-app.active{display:flex}
+.topbar{height:64px;background:rgba(13,17,23,0.88);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;
+  padding:0 24px;gap:14px;position:sticky;top:0;z-index:100}
+.topbar-logo{display:flex;align-items:center;gap:9px;font-family:'Syne',sans-serif;
+  font-size:17px;font-weight:700;color:#fff;margin-right:auto}
+.topbar-logo .lm{width:32px;height:32px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  border-radius:8px;font-size:14px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 14px rgba(0,212,170,0.4)}
+.notif-btn{width:36px;height:36px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;position:relative}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;
+  background:var(--red);border-radius:50%;border:1.5px solid var(--surface)}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:40px;padding:5px 14px 5px 5px;cursor:pointer}
+.user-av{width:28px;height:28px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  border-radius:50%;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  color:#06080f;display:flex;align-items:center;justify-content:center}
+.user-chip span{font-size:13px;font-weight:600}
+.btn-logout{background:rgba(255,95,126,0.1);border:1px solid rgba(255,95,126,0.25);
+  color:var(--red);border-radius:8px;padding:7px 14px;font-family:'Mulish',sans-serif;
+  font-size:12px;font-weight:700;cursor:pointer;transition:background .2s}
+.btn-logout:hover{background:rgba(255,95,126,0.2)}
+
+.app-body{display:flex;flex:1;overflow:hidden}
+.sidebar{width:215px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);
+  padding:18px 10px;display:flex;flex-direction:column;gap:3px;
+  position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
+.nav-sec{font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);padding:12px 10px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;
+  cursor:pointer;font-size:14px;font-weight:600;color:var(--muted2);
+  transition:all .15s;border:1px solid transparent;background:none;
+  width:100%;text-align:left;font-family:'Mulish',sans-serif}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--tealDim);color:var(--teal);border-color:var(--tealBorder)}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+.sb-bottom{margin-top:auto;padding:13px;background:var(--tealDim);
+  border:1px solid var(--tealBorder);border-radius:12px;font-size:11px}
+.sb-bottom .sbt{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--teal);margin-bottom:4px}
+.sb-bottom p{color:var(--muted);line-height:1.5}
+
+.main{flex:1;padding:26px;overflow-y:auto;max-height:calc(100vh - 64px)}
+.panel{display:none;animation:fadeIn .3s ease both}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* DASHBOARD */
+.pg-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:#fff;margin-bottom:4px}
+.pg-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+.bal-hero{background:linear-gradient(135deg,#0d1f1a,#081814);border:1px solid var(--tealBorder);
+  border-radius:var(--radius);padding:32px;position:relative;overflow:hidden;margin-bottom:18px}
+.bal-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;
+  background:radial-gradient(circle,rgba(0,212,170,0.15) 0%,transparent 70%)}
+.bh-lbl{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.bh-amt{font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,48px);font-weight:800;color:#fff;margin-bottom:4px}
+.bh-sub{font-size:13px;color:var(--muted2)}
+.bh-sub strong{color:var(--teal)}
+.bh-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;position:relative;z-index:1}
+.bh-btn{display:flex;align-items:center;gap:7px;padding:10px 18px;border-radius:10px;
+  font-family:'Mulish',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .15s}
+.bh-btn.p{background:var(--teal);color:#06080f}
+.bh-btn.p:hover{filter:brightness(1.1)}
+.bh-btn.g{background:rgba(255,255,255,0.06);color:var(--text);border:1px solid var(--border)}
+.bh-btn.g:hover{background:rgba(255,255,255,0.1)}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
+@media(max-width:680px){.stats-row{grid-template-columns:1fr 1fr}}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;transition:transform .2s}
+.stat-card:hover{transform:translateY(-2px)}
+.sc-lbl{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.sc-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff}
+.sc-chg{font-size:12px;margin-top:4px}
+.sc-chg.up{color:var(--teal)}.sc-chg.down{color:var(--red)}.sc-chg.neu{color:var(--muted)}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-ttl{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff}
+.sec-lnk{font-size:12px;color:var(--teal);cursor:pointer;font-weight:700}
+
+.contacts-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.cp{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);
+  border-radius:40px;padding:7px 14px 7px 7px;cursor:pointer;transition:border-color .2s,background .2s}
+.cp:hover{border-color:var(--teal);background:var(--tealDim)}
+.cp-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:800;color:#06080f;flex-shrink:0}
+.cp-nm{font-size:13px;font-weight:600}
+
+.txn-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--surface2)}
+th{padding:12px 18px;text-align:left;font-size:10px;font-weight:800;letter-spacing:.7px;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td{padding:13px 18px;font-size:14px;border-top:1px solid var(--border)}
+tr:hover td{background:rgba(0,212,170,0.025)}
+.txn-id{font-family:monospace;font-size:12px;color:var(--muted)}
+.cr{color:var(--teal);font-weight:700}.dr{color:var(--red);font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;
+  font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.badge.s{background:rgba(0,212,170,0.12);color:var(--teal);border:1px solid rgba(0,212,170,0.2)}
+.badge.p{background:rgba(251,191,36,0.12);color:var(--amber);border:1px solid rgba(251,191,36,0.2)}
+.badge.f{background:rgba(255,95,126,0.12);color:var(--red);border:1px solid rgba(255,95,126,0.2)}
+
+/* SEND */
+.pay-grid{display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start}
+@media(max-width:880px){.pay-grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;margin-bottom:18px}
+.card-ttl{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.amt-row{position:relative;margin-bottom:8px}
+.rsym{position:absolute;left:15px;top:50%;transform:translateY(-50%);
+  font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--teal)}
+.amt-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:15px 15px 15px 44px;color:#fff;font-family:'Syne',sans-serif;
+  font-size:30px;font-weight:700;outline:none;transition:border-color .2s,box-shadow .2s}
+.amt-inp:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,212,170,0.12)}
+.amt-inp::placeholder{color:rgba(107,122,154,0.3);font-size:26px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pre-btn{padding:7px 13px;background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.2);
+  border-radius:8px;color:var(--teal);font-family:'Mulish',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s}
+.pre-btn:hover{background:rgba(0,212,170,0.18)}
+.pm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}
+.pm-opt{background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;
+  padding:13px 6px;text-align:center;cursor:pointer;transition:all .15s}
+.pm-opt:hover{border-color:rgba(0,212,170,0.4);background:var(--tealDim)}
+.pm-opt.sel{border-color:var(--teal);background:var(--tealDim)}
+.pm-ico{font-size:20px;margin-bottom:5px}
+.pm-lbl{font-size:10px;font-weight:700;color:var(--muted)}
+.pm-opt.sel .pm-lbl{color:var(--teal)}
+.f2{margin-bottom:15px}
+.f2 label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.f2 input,.f2 select{width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Mulish',sans-serif;
+  font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.f2 input:focus,.f2 select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,212,170,0.12)}
+.f2 input::placeholder{color:rgba(107,122,154,0.4)}
+.f2 select{appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a9a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
+.f2 select option{background:var(--surface2)}
+.sum-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);font-size:14px}
+.sum-row:last-child{border-bottom:none}
+.sum-row .lbl{color:var(--muted)}.sum-row .val{font-weight:700}
+.sum-tot{display:flex;justify-content:space-between;align-items:center;
+  margin-top:14px;padding-top:14px;border-top:1.5px solid var(--tealBorder)}
+.sum-tot .lbl{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff}
+.sum-tot .val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--teal)}
+.sec-note{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:11px;color:var(--muted);
+  padding:9px 12px;background:rgba(0,212,170,0.05);border:1px solid var(--tealBorder);border-radius:8px}
+
+/* TRANSACTIONS */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.filter-bar input,.filter-bar select{background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:10px 13px;color:var(--text);font-family:'Mulish',sans-serif;font-size:14px;outline:none}
+.filter-bar input{flex:1;min-width:180px}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--teal)}
+.filter-bar select{appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a9a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;cursor:pointer;min-width:140px}
+.filter-bar select option{background:var(--surface2)}
+
+/* PROFILE */
+.prof-hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px;display:flex;align-items:center;gap:22px;margin-bottom:18px;flex-wrap:wrap}
+.prof-av{width:76px;height:76px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#06080f;flex-shrink:0;
+  box-shadow:0 0 30px rgba(0,212,170,0.4)}
+.prof-info h3{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;color:#fff;margin-bottom:4px}
+.prof-info p{font-size:13px;color:var(--muted);margin-bottom:10px}
+.prof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+@media(max-width:660px){.prof-grid{grid-template-columns:1fr 1fr}}
+.pc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.pc .pc-lbl{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.pc .pc-val{font-size:15px;font-weight:600;color:#fff}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(6,8,15,0.93);
+  backdrop-filter:blur(16px);align-items:center;justify-content:center;
+  flex-direction:column;text-align:center;padding:24px}
+.overlay.show{display:flex;animation:fadeIn .4s ease both}
+.check-ring{width:96px;height:96px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  display:flex;align-items:center;justify-content:center;font-size:42px;
+  margin-bottom:22px;box-shadow:0 0 60px rgba(0,212,170,0.5);
+  animation:pop .5s cubic-bezier(.34,1.56,.64,1) both .1s}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.overlay h2{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#fff;margin-bottom:8px}
+.overlay .o-sub{color:var(--muted2);margin-bottom:10px}
+.ref-box{font-family:monospace;background:rgba(0,212,170,0.1);border:1px solid var(--tealBorder);
+  color:var(--teal);padding:8px 18px;border-radius:8px;font-size:13px;margin:10px 0 22px}
+.btn-ghost{padding:11px 28px;background:transparent;border:1.5px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'Syne',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(6,8,15,.3);
+  border-top-color:#06080f;border-radius:50%;animation:rot .7s linear infinite;
+  vertical-align:middle;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div id="pg-login" class="page active">
+
+  <div class="login-hero">
+    <div class="hero-badge">🔒 256-bit SSL Encrypted</div>
+    <h1>A <em>Secure</em> Online Payment Gateway</h1>
+    <p>Send money, pay bills and manage finances with bank-grade security — fully RBI compliant.</p>
+    <div class="feat-list">
+      <div class="feat-item"><div class="feat-ico">⚡</div>Instant UPI transfers across all banks</div>
+      <div class="feat-item"><div class="feat-ico">🛡️</div>Two-factor authentication built-in</div>
+      <div class="feat-item"><div class="feat-ico">📊</div>Real-time transaction monitoring</div>
+      <div class="feat-item"><div class="feat-ico">🏦</div>Supports all major Indian banks</div>
+    </div>
+  </div>
+
+  <div class="login-card">
+    <div class="card-logo">
+      <div class="logo-mark">💳</div>
+      <div class="logo-text">SecurePay</div>
+    </div>
+    <div class="card-head">
+      <h2>Welcome back</h2>
+      <p>Sign in to your account to continue</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="showTab('login',this)">Sign In</button>
+      <button class="auth-tab" onclick="showTab('register',this)">Register</button>
+    </div>
+
+    <!-- SIGN IN FORM -->
+    <div id="form-login">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="login-name" placeholder="Enter your full name"/>
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="you@example.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" placeholder="••••••••"/>
+      </div>
+      <button class="btn-main" onclick="goApp()">Sign In Securely →</button>
+      <div class="login-hint">Demo: <strong>demo@securepay.in</strong> / <strong>Demo@1234</strong></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-register" style="display:none">
+      <div class="row2">
+        <div class="field"><label>First Name</label><input type="text" id="reg-fname" placeholder="First name"/></div>
+        <div class="field"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Last name"/></div>
+      </div>
+      <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="you@example.com"/></div>
+      <div class="field"><label>Mobile</label><input type="tel" placeholder="+91 98765 43210"/></div>
+      <div class="field"><label>Password</label><input type="password" placeholder="Min 8 characters"/></div>
+      <button class="btn-main" onclick="goApp()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="pg-app" class="page">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo"><div class="lm">💳</div> SecurePay</div>
+    <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    <div class="user-chip">
+      <div class="user-av" id="topbar-av">?</div>
+      <span id="topbar-name">User</span>
+    </div>
+    <button class="btn-logout" onclick="goLogin()">Logout</button>
+  </div>
+
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="nav-sec">Main</div>
+      <button class="nav-item active" onclick="sw('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</button>
+      <button class="nav-item" onclick="sw('send',this)"><span class="nav-icon">💸</span> Send Money</button>
+      <button class="nav-item" onclick="sw('transactions',this)"><span class="nav-icon">📋</span> Transactions</button>
+      <button class="nav-item" onclick="sw('profile',this)"><span class="nav-icon">👤</span> My Profile</button>
+      <div class="nav-sec">Account</div>
+      <button class="nav-item"><span class="nav-icon">🔔</span> Notifications</button>
+      <button class="nav-item"><span class="nav-icon">⚙️</span> Settings</button>
+      <button class="nav-item"><span class="nav-icon">🛡️</span> Security</button>
+      <div style="flex:1"></div>
+      <div class="sb-bottom">
+        <div class="sbt">🔒 Secured</div>
+        <p>256-bit SSL · PCI DSS · RBI Regulated</p>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div id="panel-dashboard" class="panel active">
+        <div class="pg-title" id="dash-greeting">Good Morning, User 👋</div>
+        <div class="pg-sub">Your account overview — Sunday, 22 March 2026</div>
+
+        <div class="bal-hero">
+          <div class="bh-lbl">💰 Total Available Balance</div>
+          <div class="bh-amt">₹1,24,500.00</div>
+          <div class="bh-sub">Account: SPAY••••4521 · UPI: <strong id="dash-upi">user@securepay</strong></div>
+          <div class="bh-actions">
+            <button class="bh-btn p" onclick="sw('send',document.querySelectorAll('.nav-item')[1])">💸 Send Money</button>
+            <button class="bh-btn g">📥 Add Money</button>
+            <button class="bh-btn g">📤 Request</button>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="sc-lbl">📈 Total Received</div>
+            <div class="sc-val">₹3,42,000</div>
+            <div class="sc-chg up">↑ +12.4% this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-lbl">📉 Total Sent</div>
+            <div class="sc-val">₹2,17,500</div>
+            <div class="sc-chg down">↓ −₹15,000 vs last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-lbl">🔁 Transactions</div>
+            <div class="sc-val">24</div>
+            <div class="sc-chg neu">This month</div>
+          </div>
+        </div>
+
+        <div class="sec-head"><div class="sec-ttl">⚡ Quick Transfer</div></div>
+        <div class="contacts-row">
+          <div class="cp"><div class="cp-av" style="background:#00d4aa">P</div><span class="cp-nm">Priya</span></div>
+          <div class="cp"><div class="cp-av" style="background:#fbbf24">R</div><span class="cp-nm">Rahul</span></div>
+          <div class="cp"><div class="cp-av" style="background:#818cf8">S</div><span class="cp-nm">Sneha</span></div>
+          <div class="cp"><div class="cp-av" style="background:#fb7185">V</div><span class="cp-nm">Vijay</span></div>
+          <div class="cp"><div class="cp-av" style="background:#34d399">A</div><span class="cp-nm">Ananya</span></div>
+          <div class="cp"><div class="cp-av" style="background:#a78bfa">K</div><span class="cp-nm">Karan</span></div>
+        </div>
+
+        <div class="sec-head">
+          <div class="sec-ttl">🕐 Recent Transactions</div>
+          <span class="sec-lnk" onclick="sw('transactions',document.querySelectorAll('.nav-item')[2])">View all →</span>
+        </div>
+        <div class="txn-wrap">
+          <table>
+            <thead><tr><th>Txn ID</th><th>Recipient</th><th>Method</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><span class="txn-id">SPAY892341</span></td><td>Priya Mehta</td><td>UPI</td><td style="color:var(--muted);font-size:12px">10 Jul · 14:22</td><td><span class="dr">−₹4,500</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY773210</span></td><td>Rahul Verma</td><td>Net Banking</td><td style="color:var(--muted);font-size:12px">09 Jul · 10:05</td><td><span class="dr">−₹12,000</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY654910</span></td><td>Sneha Iyer</td><td>UPI</td><td style="color:var(--muted);font-size:12px">08 Jul · 18:45</td><td><span class="cr">+₹750</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY543871</span></td><td>Amazon Pay</td><td>Debit Card</td><td style="color:var(--muted);font-size:12px">07 Jul · 09:30</td><td><span class="dr">−₹2,299</span></td><td><span class="badge p">⏳ Pending</span></td></tr>
+              <tr><td><span class="txn-id">SPAY443210</span></td><td>Vijay Kumar</td><td>Credit Card</td><td style="color:var(--muted);font-size:12px">06 Jul · 16:10</td><td><span class="dr">−₹8,000</span></td><td><span class="badge f">✕ Failed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SEND MONEY -->
+      <div id="panel-send" class="panel">
+        <div class="pg-title">💸 Send Money</div>
+        <div class="pg-sub">Transfer funds securely to any bank or UPI ID in India</div>
+        <div class="pay-grid">
+          <div>
+            <div class="card">
+              <div class="card-ttl">💰 Enter Amount</div>
+              <div class="amt-row">
+                <span class="rsym">₹</span>
+                <input class="amt-inp" id="amt" type="number" placeholder="0" oninput="calc()"/>
+              </div>
+              <div class="presets">
+                <button class="pre-btn" onclick="sa(500)">₹500</button>
+                <button class="pre-btn" onclick="sa(1000)">₹1,000</button>
+                <button class="pre-btn" onclick="sa(2000)">₹2,000</button>
+                <button class="pre-btn" onclick="sa(5000)">₹5,000</button>
+                <button class="pre-btn" onclick="sa(10000)">₹10,000</button>
+                <button class="pre-btn" onclick="sa(25000)">₹25,000</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-ttl">👤 Recipient Details</div>
+              <div class="f2"><label>Recipient Name / UPI ID</label>
+                <input id="recip" type="text" placeholder="e.g. rahul@okicici or Rahul Verma"/></div>
+              <div class="f2"><label>Bank</label>
+                <select>
+                  <option>State Bank of India (SBI)</option><option>HDFC Bank</option>
+                  <option>ICICI Bank</option><option>Axis Bank</option>
+                  <option>Kotak Mahindra Bank</option><option>Punjab National Bank</option>
+                  <option>Bank of Baroda</option>
+                </select>
+              </div>
+              <div class="f2"><label>Remarks (optional)</label>
+                <input type="text" placeholder="e.g. Rent, Salary, Groceries…"/></div>
+            </div>
+            <div class="card">
+              <div class="card-ttl">💳 Payment Method</div>
+              <div class="pm-grid">
+                <div class="pm-opt sel" onclick="spm(this,'UPI')"><div class="pm-ico">📱</div><div class="pm-lbl">UPI</div></div>
+                <div class="pm-opt" onclick="spm(this,'Net Banking')"><div class="pm-ico">🏦</div><div class="pm-lbl">Net Banking</div></div>
+                <div class="pm-opt" onclick="spm(this,'Debit Card')"><div class="pm-ico">💳</div><div class="pm-lbl">Debit Card</div></div>
+                <div class="pm-opt" onclick="spm(this,'Credit Card')"><div class="pm-ico">💰</div><div class="pm-lbl">Credit Card</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="position:sticky;top:80px">
+            <div class="card-ttl">🧾 Payment Summary</div>
+            <div class="sum-row"><span class="lbl">Amount</span><span class="val" id="s-a">₹0.00</span></div>
+            <div class="sum-row"><span class="lbl">Platform Fee (1%)</span><span class="val" id="s-f">₹0.00</span></div>
+            <div class="sum-row"><span class="lbl">GST on Fee (18%)</span><span class="val" id="s-g">₹0.00</span></div>
+            <div class="sum-row"><span class="lbl">Method</span><span class="val" id="s-m">UPI</span></div>
+            <div class="sum-tot"><span class="lbl">Total Payable</span><span class="val" id="s-t">₹0.00</span></div>
+            <button class="btn-main" id="payBtn" onclick="doPay()" style="margin-top:20px">🔒 Pay Securely</button>
+            <div class="sec-note">🔐 End-to-end encrypted · 100% safe · RBI regulated</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSACTIONS -->
+      <div id="panel-transactions" class="panel">
+        <div class="pg-title">📋 All Transactions</div>
+        <div class="pg-sub">Complete history of all your payments and receipts</div>
+        <div class="filter-bar">
+          <input type="text" placeholder="🔍  Search by name or ID…"/>
+          <select><option>All Status</option><option>Success</option><option>Pending</option><option>Failed</option></select>
+          <select><option>All Methods</option><option>UPI</option><option>Net Banking</option><option>Debit Card</option><option>Credit Card</option></select>
+        </div>
+        <div class="txn-wrap">
+          <table>
+            <thead><tr><th>Txn ID</th><th>Recipient</th><th>Method</th><th>Date & Time</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><span class="txn-id">SPAY892341</span></td><td>Priya Mehta</td><td>UPI</td><td style="color:var(--muted);font-size:12px">10 Jul 2025 · 14:22</td><td><span class="dr">−₹4,500.00</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY773210</span></td><td>Rahul Verma</td><td>Net Banking</td><td style="color:var(--muted);font-size:12px">09 Jul 2025 · 10:05</td><td><span class="dr">−₹12,000.00</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY654910</span></td><td>Sneha Iyer</td><td>UPI</td><td style="color:var(--muted);font-size:12px">08 Jul 2025 · 18:45</td><td><span class="cr">+₹750.00</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY543871</span></td><td>Amazon Pay</td><td>Debit Card</td><td style="color:var(--muted);font-size:12px">07 Jul 2025 · 09:30</td><td><span class="dr">−₹2,299.00</span></td><td><span class="badge p">⏳ Pending</span></td></tr>
+              <tr><td><span class="txn-id">SPAY443210</span></td><td>Vijay Kumar</td><td>Credit Card</td><td style="color:var(--muted);font-size:12px">06 Jul 2025 · 16:10</td><td><span class="dr">−₹8,000.00</span></td><td><span class="badge f">✕ Failed</span></td></tr>
+              <tr><td><span class="txn-id">SPAY332118</span></td><td>Netflix India</td><td>UPI</td><td style="color:var(--muted);font-size:12px">05 Jul 2025 · 12:00</td><td><span class="dr">−₹649.00</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY221984</span></td><td>Salary Credit</td><td>NEFT</td><td style="color:var(--muted);font-size:12px">01 Jul 2025 · 00:01</td><td><span class="cr">+₹75,000.00</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY119034</span></td><td>Swiggy</td><td>UPI</td><td style="color:var(--muted);font-size:12px">30 Jun 2025 · 20:15</td><td><span class="dr">−₹340.00</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY098721</span></td><td>Ananya Gupta</td><td>UPI</td><td style="color:var(--muted);font-size:12px">28 Jun 2025 · 13:44</td><td><span class="cr">+₹5,000.00</span></td><td><span class="badge s">✓ Success</span></td></tr>
+              <tr><td><span class="txn-id">SPAY087654</span></td><td>Zomato</td><td>Debit Card</td><td style="color:var(--muted);font-size:12px">25 Jun 2025 · 21:10</td><td><span class="dr">−₹480.00</span></td><td><span class="badge f">✕ Failed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="panel-profile" class="panel">
+        <div class="pg-title">👤 My Profile</div>
+        <div class="pg-sub">Your account information and preferences</div>
+        <div class="prof-hero">
+          <div class="prof-av" id="prof-av">?</div>
+          <div class="prof-info">
+            <h3 id="prof-name">User</h3>
+            <p id="prof-email">you@securepay.in · +91 98765 43210</p>
+            <span class="badge s">✅ KYC Verified</span> &nbsp;
+            <span class="badge p">⭐ Premium Member</span>
+          </div>
+        </div>
+        <div class="prof-grid">
+          <div class="pc"><div class="pc-lbl">Account Number</div><div class="pc-val">SPAY ••••• 4521</div></div>
+          <div class="pc"><div class="pc-lbl">UPI ID</div><div class="pc-val" id="prof-upi">user@securepay</div></div>
+          <div class="pc"><div class="pc-lbl">Account Type</div><div class="pc-val">Premium Savings</div></div>
+          <div class="pc"><div class="pc-lbl">Linked Bank</div><div class="pc-val">HDFC Bank</div></div>
+          <div class="pc"><div class="pc-lbl">Daily Limit</div><div class="pc-val">₹1,00,000</div></div>
+          <div class="pc"><div class="pc-lbl">Member Since</div><div class="pc-val">January 2023</div></div>
+          <div class="pc"><div class="pc-lbl">IFSC Code</div><div class="pc-val">HDFC0001234</div></div>
+          <div class="pc"><div class="pc-lbl">City</div><div class="pc-val">Hyderabad, TS</div></div>
+          <div class="pc"><div class="pc-lbl">Total Transactions</div><div class="pc-val">142 lifetime</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="check-ring">✓</div>
+  <h2>Payment Successful!</h2>
+  <p class="o-sub" id="o-msg">Amount sent successfully</p>
+  <div class="ref-box" id="o-ref">Txn ID: SPAY000000</div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:20px">Amount credited within seconds</p>
+  <button class="btn-ghost" onclick="closeOv()">← Back to Dashboard</button>
+</div>
+
+<script>
+// ── SWITCH LOGIN / REGISTER TABS
+function showTab(n, btn) {
+  document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('form-login').style.display    = n === 'login'    ? 'block' : 'none';
+  document.getElementById('form-register').style.display = n === 'register' ? 'block' : 'none';
+}
+
+// ── LOGIN → GO TO APP  (reads YOUR name from the form)
+function goApp() {
+  const isLogin = document.getElementById('form-login').style.display !== 'none';
+
+  let fullName, firstName, email;
+
+  if (isLogin) {
+    // Sign In form
+    fullName  = document.getElementById('login-name').value.trim() || 'User';
+    email     = document.getElementById('login-email').value.trim() || 'you@securepay.in';
+    firstName = fullName.split(' ')[0];
+  } else {
+    // Register form
+    const fn  = document.getElementById('reg-fname').value.trim() || 'User';
+    const ln  = document.getElementById('reg-lname').value.trim();
+    fullName  = ln ? fn + ' ' + ln : fn;
+    firstName = fn;
+    email     = document.getElementById('reg-email').value.trim() || 'you@securepay.in';
+  }
+
+  const initial = firstName[0].toUpperCase();
+  const upi     = firstName.toLowerCase() + '@securepay';
+  const hour    = new Date().getHours();
+  const greet   = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
+
+  // Update topbar
+  document.getElementById('topbar-av').textContent   = initial;
+  document.getElementById('topbar-name').textContent = firstName;
+
+  // Update dashboard greeting
+  document.getElementById('dash-greeting').textContent = 'Good ' + greet + ', ' + firstName + ' 👋';
+  document.getElementById('dash-upi').textContent       = upi;
+
+  // Update profile page
+  document.getElementById('prof-av').textContent    = initial;
+  document.getElementById('prof-name').textContent  = fullName;
+  document.getElementById('prof-email').textContent = email + ' · +91 98765 43210';
+  document.getElementById('prof-upi').textContent   = upi;
+
+  // Switch page
+  document.getElementById('pg-login').classList.remove('active');
+  document.getElementById('pg-app').classList.add('active');
+}
+
+// ── LOGOUT
+function goLogin() {
+  document.getElementById('pg-app').classList.remove('active');
+  document.getElementById('pg-login').classList.add('active');
+}
+
+// ── SIDEBAR NAVIGATION
+function sw(n, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + n).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── PAYMENT LOGIC
+let pm = 'UPI';
+
+function fmt(n) {
+  return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function sa(v) { document.getElementById('amt').value = v; calc(); }
+function spm(el, n) {
+  document.querySelectorAll('.pm-opt').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  pm = n;
+  document.getElementById('s-m').textContent = n;
+}
+function calc() {
+  const a = parseFloat(document.getElementById('amt').value) || 0;
+  const f = a * 0.01, g = f * 0.18;
+  document.getElementById('s-a').textContent = fmt(a);
+  document.getElementById('s-f').textContent = fmt(f);
+  document.getElementById('s-g').textContent = fmt(g);
+  document.getElementById('s-t').textContent = fmt(a + f + g);
+}
+function doPay() {
+  const r = document.getElementById('recip').value.trim() || 'Recipient';
+  const a = parseFloat(document.getElementById('amt').value) || 0;
+  if (a < 1) { alert('Please enter a valid amount (min ₹1).'); return; }
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Processing…';
+  setTimeout(() => {
+    const id = 'SPAY' + Math.floor(100000 + Math.random() * 899999);
+    document.getElementById('o-msg').textContent = fmt(a) + ' sent to ' + r;
+    document.getElementById('o-ref').textContent = 'Txn ID: ' + id;
+    document.getElementById('overlay').classList.add('show');
+    btn.disabled = false;
+    btn.innerHTML = '🔒 Pay Securely';
+    document.getElementById('amt').value   = '';
+    document.getElementById('recip').value = '';
+    calc();
+  }, 2000);
+}
+function closeOv() {
+  document.getElementById('overlay').classList.remove('show');
+  sw('dashboard', document.querySelector('.nav-item'));
+}
+</script>
+</body>
+</html>
